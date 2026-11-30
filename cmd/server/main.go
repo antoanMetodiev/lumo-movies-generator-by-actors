@@ -42,6 +42,10 @@ func main() {
 	}
 	defer pool.Close()
 
+	if _, err := pool.Exec(ctx, generator.BlockedTitlesSchema); err != nil {
+		log.Printf("blocked_titles: could not create the table: %v", err)
+	}
+
 	// Was missing here — every sibling service (lumo-movies-svc,
 	// lumo-series-svc, lumo-movies-generator, lumo-payments-svc,
 	// lumo-user-svc) already starts this; this one dialed a pool and never
