@@ -179,8 +179,8 @@ func (s *Service) processOneMovie(ctx context.Context, movieJSON map[string]any)
 		log.Printf("processOneMovie: skipping %q (tmdbId=%s): not released yet (%s)", title, movieID, releaseDate)
 		return
 	}
-	if parsedDate.Year() < 2000 {
-		log.Printf("processOneMovie: skipping %q (tmdbId=%s): released before 2000 (%s)", title, movieID, releaseDate)
+	if parsedDate.Year() < 1990 {
+		log.Printf("processOneMovie: skipping %q (tmdbId=%s): released before 1990 (%s)", title, movieID, releaseDate)
 		return
 	}
 	if movieRating == "0.0" {
