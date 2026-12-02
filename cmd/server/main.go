@@ -24,6 +24,7 @@ import (
 	"lumo-movies-generator-by-actors/internal/actors"
 	"lumo-movies-generator-by-actors/internal/config"
 	"lumo-movies-generator-by-actors/internal/dbx"
+	"lumo-movies-generator-by-actors/internal/errtrack"
 	"lumo-movies-generator-by-actors/internal/generator"
 	"lumo-movies-generator-by-actors/internal/metrics"
 	"lumo-movies-generator-by-actors/internal/reqlog"
@@ -32,6 +33,7 @@ import (
 
 func main() {
 	cfg := config.Load()
+	defer errtrack.Init("lumo-movies-generator-by-actors")()
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -90,7 +92,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      handler,
+		Handler:      errtrack.Middleware(handler),
 		ReadTimeout:  30 * time.Second,
 		WriteTimeout: 60 * time.Second,
 		IdleTimeout:  120 * time.Second,

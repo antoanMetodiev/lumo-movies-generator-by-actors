@@ -6,6 +6,8 @@ import (
 	"io"
 	"log"
 	"net/http"
+
+	"lumo-movies-generator-by-actors/internal/errtrack"
 )
 
 // Handlers mirrors MoviesGeneratorByActorController — same 2 paths, same
@@ -38,6 +40,7 @@ func (h *Handlers) addMoviesByActor(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if rec := recover(); rec != nil {
 				log.Printf("addMoviesByActor(%q) panic: %v", imdbID, rec)
+				errtrack.ReportPanic("addMoviesByActor", rec)
 			}
 		}()
 		h.svc.AddMoviesByActor(ctx, imdbID)

@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 
 	"lumo-movies-generator-by-actors/internal/actors"
+	"lumo-movies-generator-by-actors/internal/errtrack"
 	"lumo-movies-generator-by-actors/internal/models"
 	"lumo-movies-generator-by-actors/internal/tmdb"
 )
@@ -112,6 +113,7 @@ func (s *Service) AddMoviesByActor(ctx context.Context, imdbID string) {
 			defer func() {
 				if rec := recover(); rec != nil {
 					log.Printf("addMoviesByActor: processing movie %q (tmdbId=%s) panic: %v", title, movieID, rec)
+					errtrack.ReportPanic("addMoviesByActor", rec)
 				}
 			}()
 
