@@ -99,7 +99,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("lumo-movies-generator-by-actors (Go) listening on :%s", cfg.Port)
+		log.Printf("lumo-movies-generator-by-actors (Go) listening on :%s, version %s", cfg.Port, version())
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("server error: %v", err)
 		}
@@ -113,4 +113,15 @@ func main() {
 	if err := server.Shutdown(shutdownCtx); err != nil {
 		log.Printf("graceful shutdown failed: %v", err)
 	}
+}
+
+// version is the running commit: SENTRY_RELEASE on Oracle (set by deploy.sh),
+// RENDER_GIT_COMMIT on Render, "dev" locally.
+func version() string {
+	for _, key := range []string{"SENTRY_RELEASE", "RENDER_GIT_COMMIT"} {
+		if v := os.Getenv(key); v != "" {
+			return v
+		}
+	}
+	return "dev"
 }
