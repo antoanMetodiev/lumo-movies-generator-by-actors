@@ -5,6 +5,7 @@
 package models
 
 import (
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -34,6 +35,14 @@ type Actor struct {
 	Gender            *string
 	Popularity        *string
 	NameInRealLife    string
+}
+
+// HasImage: the actor has a profile picture. The owner doesn't want actors
+// without one in the catalog at all (2026-12-06): they are never saved or
+// linked, and movies-svc / series-svc delete leftovers at start
+// (internal/actors PurgeWithoutImage).
+func (a *Actor) HasImage() bool {
+	return a != nil && a.ImageURL != nil && strings.TrimSpace(*a.ImageURL) != ""
 }
 
 // MovieImage mirrors models.entities.MovieImage.

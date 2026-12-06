@@ -424,7 +424,14 @@ func strOrNil(s string) *string {
 // (post-increment compares the pre-increment value), so this reproduces
 // that exact off-by-one rather than a clean 20.
 func (s *Service) addAllCast(ctx context.Context, allCast []models.Actor, movie *models.Movie) {
-	for i, actor := range allCast {
+	for _, actor := range allCast {
+		if len(movie.CastList) >= 21 {
+			break
+		}
+		// No profile picture → not in the catalog (see models.Actor.HasImage).
+		if !actor.HasImage() {
+			continue
+		}
 		resolved := actor
 		if actor.ImdbID != nil {
 			existing, err := s.actorsRepo.FindByIMDBID(ctx, *actor.ImdbID)
@@ -434,10 +441,6 @@ func (s *Service) addAllCast(ctx context.Context, allCast []models.Actor, movie 
 		}
 
 		movie.CastList = append(movie.CastList, resolved)
-
-		if i == 20 {
-			break
-		}
 	}
 }
 
