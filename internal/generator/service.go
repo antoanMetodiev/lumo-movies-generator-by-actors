@@ -198,21 +198,25 @@ func (s *Service) processOneMovie(ctx context.Context, movieJSON map[string]any)
 
 	var wg sync.WaitGroup
 	var castActors []models.Actor
+	var castOK bool
 	var images []models.MovieImage
 	var imagesOK bool
 	var genres, tagline string
 	var genresOK bool
 
 	wg.Add(3)
-	go func() { defer wg.Done(); castActors = s.extractActors(castURL) }()
+	go func() { defer wg.Done(); castActors, castOK = s.extractActors(castURL) }()
 	go func() { defer wg.Done(); images, imagesOK = s.extractImages(movieID) }()
 	go func() { defer wg.Done(); genres, tagline, genresOK = s.extractGenresAndTagline(movieID) }()
 	wg.Wait()
 
 	movie := &models.Movie{}
 	s.addAllCast(ctx, castActors, movie)
-	if len(castActors) == 0 {
-		log.Printf("processOneMovie: skipping %q (tmdbId=%s): no resolvable cast", title, movieID)
+	// No cast on TMDB is fine (Black Mirror, Flow): the details page says so.
+	// Only a failed credits call skips the movie, so it isn't saved without
+	// the cast it really has.
+	if !castOK {
+		log.Printf("processOneMovie: skipping %q (tmdbId=%s): TMDB credits unavailable", title, movieID)
 		return
 	}
 	if !imagesOK {
@@ -331,10 +335,12 @@ func (s *Service) extractGenresAndTagline(movieID string) (genres, tagline strin
 }
 
 // extractActors mirrors UtilMethods.extractActors + extractDeepActorInfoAsync.
-func (s *Service) extractActors(castURL string) []models.Actor {
+// ok=false means the credits call itself failed; an empty cast with ok=true
+// means TMDB lists nobody.
+func (s *Service) extractActors(castURL string) (cast []models.Actor, ok bool) {
 	body, status, err := s.tmdb.Get(castURL)
 	if err != nil || status != 200 || body == nil {
-		return nil
+		return nil, false
 	}
 
 	castArr := tmdb.Arr(body, "cast")
@@ -361,7 +367,7 @@ func (s *Service) extractActors(castURL string) []models.Actor {
 			out = append(out, *a)
 		}
 	}
-	return out
+	return out, true
 }
 
 // extractDeepActorInfo mirrors UtilMethods.extractDeepActorInfoAsync —
